@@ -2,13 +2,20 @@
 
 # Overview
 
-`zigi` is the z/OS ISPF Git Interface and is designed for use by the experienced ISPF developer who needs to interact with `git` hosted source. The installation of `zigi` requires that you have downloaded the `zigi` installer, which you obviously have or you wouldn't be reading this.
+`zigi` is the z/OS ISPF Git Interface and is designed for use by the
+experienced ISPF developer who needs to interact with `git` hosted
+source. The installation of `zigi` requires that you have downloaded the
+`zigi` installer, which you obviously have or you wouldn't be reading
+this.
 
-The next requirement is to install a ported version of `git` for z/OS. 
+The next requirement is to install a ported version of `git` for z/OS.
 
-Currently there are two ported versions of `git`. One from Rocket Software and the other from the z/OS Open Tools project. Below is a short explanation of how to install `git` from each:
+Currently there are three ported versions of `git`. One from Rocket
+Software and the other from the z/OS Open Tools project, and one from
+IBM's Open Enterprise Foundation (OEF). Below is a short explanation of
+how to install `git` from each:
 
-# Step 1 - Installing Git 
+# Step 1 - Installing Git
 
 ## Option 1 - Installing Git from Rocket Software
 
@@ -38,9 +45,15 @@ Be sure to follow the instructions provided by Rocket Software to update the `PA
 
 ## Option 2 - Installing Git from the zopen community
 
-The other available port of `git` is from the [zopen community](https://zopen.community/) project. They provide an installer called `zopen` which you will need to download from (https://zopen.community/#/Guides/QuickStart)[https://zopen.community/#/Guides/QuickStart]. 
+The other available port of `git` is from the [zopen
+community](https://zopen.community/) project. They provide an installer
+called `zopen` which you will need to download from
+(https://zopen.community/#/Guides/QuickStart)[https://zopen.community/#/Guides/QuickStart].
 
-Once the `zopen` installer is installed you will need execute the `zopen-config` script found in the installation directory `mountpoint/etc`. At that point you can run `open install git` and follow the prompts to install `git` along with any pre-reqs and co-reqs.
+Once the `zopen` installer is installed you will need execute the
+`zopen-config` script found in the installation directory
+`mountpoint/etc`. At that point you can run `zopen install git` and
+follow the prompts to install `git` along with any pre-reqs and co-reqs.
 
 ### Setting up your environment
 
@@ -50,8 +63,7 @@ Add `. ./mountpoint/etc/zopen-config` to your `/etc/profile and your good to go.
 
 ***Unless*** you copied, moved, or remounted the installed directory so a new mount point in which case change `mountpoint` as appropriate ***and*** update the `zopen-config` statement `ZOPEN_ROOTFS=` to point to the root where you installed/copied/mounted it.
 
-Example: `ZOPEN_ROOTFS="/isv/zopen"` 
-
+Example: `ZOPEN_ROOTFS="/isv/zopen"`
 
 Since you wish to use this with `zigi` there is one more step.
 
@@ -63,7 +75,6 @@ Here is an example:
 ![image](https://github.com/lbdyck/zigi/assets/42328411/71d465b5-d471-4268-8061-1a5e645c1570)
 
 `zigi` will display this when it is started if it is unable to detect a version of `git` in the USS Path. You can also display this ISPF Panel using the command `zigi /envr` when you start or once in `zigi` enter the command `gitenv`.
-
 
 ## Option 3 - Installing Git from IBM Open Enterprise Foundation for z/OS
 
@@ -89,7 +100,7 @@ Next you need to run the `zginstall.rex` command from either USS/OMVS or via the
 
 # Suggested Tool
 
-`zigi` will use the z/OS supplied `cp` command to copy datasets, and PDS members, between z/OS and USS *but* it is slow so not ideal if you have PDS datasets with more than a few dozen members. The Dovetail Technologies company has made available their ***Co:Z Toolkit***, which includes `getpds` and `putpds` tools that are lightning fast compared to `cp`, for ***free*** (although it is recommended that you support them by getting a support contract). 
+`zigi` will use the z/OS supplied `cp` command to copy datasets, and PDS members, between z/OS and USS *but* it is slow so not ideal if you have PDS datasets with more than a few dozen members. The Dovetail Technologies company has made available their ***Co:Z Toolkit***, which includes `getpds` and `putpds` tools that are lightning fast compared to `cp`, for ***free*** (although it is recommended that you support them by getting a support contract).
 
 Go to [(https://coztoolkit.com/downloads/coz/index.html](https://coztoolkit.com/downloads/coz/index.html) and review the terms and conditions to determine if you installation qualifies for the *free* license and how to acquire a support (paid) contract if you are able.
 

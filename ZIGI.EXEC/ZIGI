@@ -29,7 +29,7 @@
   |                                                            |
   | History:  (most recent on top, see git log for full info)  |
   |                                                            |
-  |         2026 Nov 19 - Version 3.31                         |
+  |         2026 Dec 20 - Version 3.31                         |
   |                     - Add CHECK command to check for update|
   |                     - Clean up residual commit file        |
   |                                                            |
@@ -5575,7 +5575,7 @@ Do_Commit:
     cmsg.0 = 1
   end
   else do
-       msg1 = 'Merge/Squash branch' branch 'into' mrgbr
+       msg1 = 'Merge/Squash branch' mrgbr 'into' branch
        end
   address syscall 'writefile (cmname) 644 cmsg.'
   'vput (cmode)'
