@@ -1,123 +1,217 @@
-![zigi](https://user-images.githubusercontent.com/117615/69496216-051d1580-0ed0-11ea-9ea5-cf0d9153482c.png)
+<div align="center">
+  <img src="https://user-images.githubusercontent.com/117615/69496216-051d1580-0ed0-11ea-9ea5-cf0d9153482c.png" alt="zigi logo">
+</div>
 
-# Overview
+# zigi
 
-`zigi` is the z/OS ISPF Git Interface and is designed for use by the experienced ISPF developer who needs to interact with `git` hosted source. The installation of `zigi` requires that you have downloaded the `zigi` installer, which you obviously have or you wouldn't be reading this.
+**zigi** is the z/OS ISPF Git interface. It lets experienced ISPF users work
+with Git repositories and z/OS data sets while continuing to use familiar
+ISPF panels rather than a full Unix shell workflow.
 
-The next requirement is to install a ported version of `git` for z/OS. 
+With zigi, you can create or clone repositories, manage files and data
+sets, view changes, create commits and branches, and interact with remote
+Git repositories from z/OS.
 
-Currently there are two ported versions of `git`. One from Rocket Software and the other from the z/OS Open Tools project. Below is a short explanation of how to install `git` from each:
+## Documentation
 
-# Step 1 - Installing Git 
+- [zigi Wiki](https://github.com/zigi/zigi/wiki)
+- [User Guide and publications](https://github.com/lbdyck/pubs)
+- [Report an issue](https://github.com/zigi/zigi/issues)
 
-## Option 1 - Installing Git from Rocket Software
+## Prerequisites
 
-Point your browser to https://www.rocketsoftware.com/ and create an account. Then install the Rocket installer `miniconda` and follow their instructions.
-Then download git, bash, gzip and perl and bring all those files to one directory in USS.
+Before installing zigi:
 
-Then head on over to https://gist.github.com/wizardofzos/897b243d4cbe9fbc471ec1396fbbe174 and stick that installer in the
-same directory as the things you downloaded from rocket.
+- Have an ISPF environment with access to TSO and z/OS Unix System Services
+  (OMVS).
+- Install a supported Git port for z/OS.
+- Configure Git so it is available in the OMVS `PATH`.
+- Have access to Git hosting credentials, or an SSH key if you use SSH
+  remotes.
+- Ensure you are authorized to allocate the z/OS data sets used by zigi.
 
-Run that script.
+zigi can use Git supplied by one of these sources:
 
-You should now have git installed on you Mainframe.
+1. [Rocket Software Git for z/OS](#rocket-software-git)
+2. [z/OS Open Tools](#zos-open-tools)
+3. [IBM Open Enterprise Foundation for z/OS](#ibm-open-enterprise-foundation)
 
-Clone this repository and run the installer via:
+## Installing Git
 
-    git clone git@github.com:zigi/zigi.git
-    cd zigi
-    ./zginstall.rex
+### Rocket Software Git
 
-or
+1. Create an account at [Rocket Software](https://www.rocketsoftware.com/)
+   and install its mainframe package manager and Git dependencies.
+2. Download Git, Bash, gzip, Perl, and the
+   [simplified z/OS installer](https://gist.github.com/wizardofzos/897b243d4cbe9fbc471ec1396fbbe174)
+   to the same OMVS directory.
+3. Run the installer and confirm that Git is available.
+4. Add the Rocket Software environment settings to `/etc/profile`.
 
-[![anaconda/dl](https://anaconda.org/zdevops/zigi/badges/installer/conda.svg)](https://anaconda.org/zdevops/zigi)
+   ```sh
+   git --version
+   ```
 
-### Setting up your environment
+### z/OS Open Tools
 
-Be sure to follow the instructions provided by Rocket Software to update the `PATH`, `LIBPATH`,  `MANPATH`, etc. in your `/etc/profile`.
+The [z/OS Open Tools](https://zopen.community/) project provides a `zopen`
+package manager and a port of Git.
 
-## Option 2 - Installing Git from the zopen community
+1. Install `zopen` and locate its `zopen-config` script in the
+   `mountpoint/etc` directory.
+2. Initialize z/OS Open Tools:
 
-The other available port of `git` is from the [zopen community](https://zopen.community/) project. They provide an installer called `zopen` which you will need to download from (https://zopen.community/#/Guides/QuickStart)[https://zopen.community/#/Guides/QuickStart]. 
+   ```sh
+   . /path/to/mountpoint/etc/zopen-config
+   ```
 
-Once the `zopen` installer is installed you will need execute the `zopen-config` script found in the installation directory `mountpoint/etc`. At that point you can run `open install git` and follow the prompts to install `git` along with any pre-reqs and co-reqs.
+3. Install Git:
 
-### Setting up your environment
+   ```sh
+   zopen install git
+   ```
 
-To make the z/OS Open Tools installed tools available you will need to update your `/etc/profile` to execute that `zopen-config` script.
+4. Add the `zopen-config` initialization to `/etc/profile`.
 
-Add `. ./mountpoint/etc/zopen-config` to your `/etc/profile and your good to go.
+If the z/OS Open Tools installation directory is moved or remounted, update
+`ZOPEN_ROOTFS` in `zopen-config` to point to the new installation root.
 
-***Unless*** you copied, moved, or remounted the installed directory so a new mount point in which case change `mountpoint` as appropriate ***and*** update the `zopen-config` statement `ZOPEN_ROOTFS=` to point to the root where you installed/copied/mounted it.
+#### Configure zigi for z/OS Open Tools
 
-Example: `ZOPEN_ROOTFS="/isv/zopen"` 
+zigi uses the REXX `bpxwunix` interface, which does not run shell scripts
+that set up environment variables for it. If zigi cannot find Git, start zigi
+and enter:
 
+```text
+gitenv
+```
 
-Since you wish to use this with `zigi` there is one more step.
+Alternatively, use the `ZIGI /envr` command. Enter the full path to
+`zopen-config`, for example:
 
-#### The zigi Environment File
+```text
+/isv/zopen/etc/zopen-config
+```
 
-The `zigi` interface to z/OS UNIX System Services (aka USS or OMVS) uses the REXX interface service `bpxwunix` which, unfortunately, does not support having sub scripts like the `zopen-config` run from `/etc/profile`. So we have developed a work-around which requires that once you start `zigi` that you enter the full path and name for the `zopen-config`.
+zigi asks for this environment file when it is started and cannot detect Git
+on the OMVS path.
 
-Here is an example:
-![image](https://github.com/lbdyck/zigi/assets/42328411/71d465b5-d471-4268-8061-1a5e645c1570)
+### IBM Open Enterprise Foundation
 
-`zigi` will display this when it is started if it is unable to detect a version of `git` in the USS Path. You can also display this ISPF Panel using the command `zigi /envr` when you start or once in `zigi` enter the command `gitenv`.
+IBM Open Enterprise Foundation for z/OS provides a collection of natively
+enabled open-source UNIX tools. It is included with eligible IBM z/OS
+Service and Support.
 
+For installation instructions and current product information, use:
 
-## Option 3 - Installing Git from IBM Open Enterprise Foundation for z/OS
+- [IBM documentation](https://www.ibm.com/docs/en/oefzos)
+- [IBM Open Enterprise Foundation for z/OS](https://www.ibm.com/products/open-enterprise-foundation-zos)
 
-IBM Open Enterprise Foundation for z/OS provides a comprehensive suite of open source UNIX-based development tools that are enabled to run natively on z/OS. These tools and libraries are designed to enhance the development and deployment experience on the z/OS platform.
+Available offering codes include:
 
-Included with your existing IBM z/OS Service and Support at ***no*** additional charge.
+- IBM Open Enterprise Foundation for z/OS 1.1 (5655-OEF)
+- IBM Open Enterprise Foundation for z/OS Subscription and Support
+  (5655-EFS)
 
-Product information, including an easier way to plan and order, prerequisites, other products, and more, is available on or before general availability in IBM Shopz for the following programs:
-* IBM Open Enterprise Foundation for z/OS 1.1 (5655-OEF)
-* IBM Open Enterprise Foundation for z/OS Subscription and Support (S&S) (5655-EFS)
+## Installing zigi
 
-### References
-* Documentation: https://www.ibm.com/docs/en/oefzos
-* Product page: https://www.ibm.com/products/open-enterprise-foundation-zos
+If zigi was installed from an XMIT file or CBT Tape file 997, the zigi
+data sets are already created. Otherwise, clone the repository and run the
+installer from OMVS:
 
-----------
+```sh
+git clone https://github.com/zigi/zigi.git
+cd zigi
+./zginstall.rex
+```
 
-# Creating the z/OS ZIGI Datasets
+The installer prompts for a high-level qualifier and creates the zigi PDS and
+PDSE data sets. It can also be run from TSO OMVS or another shell.
 
-## Make sure you are authorized to allocate the target datasets
+> [!NOTE]
+> A repository downloaded as a ZIP file may not preserve all z/OS file
+> attributes. `zginstall.rex` detects this and uses `zgcvtenc.awk` to convert
+> affected files to IBM-1047 before creating the z/OS data sets.
 
-Next you need to run the `zginstall.rex` command from either USS/OMVS or via the shell. This will allocate the `zigi` z/OS datasets and copy the contents to them for use.
+After installation, start zigi with:
 
-# Suggested Tool
+```rexx
+EX 'hlq.ZIGI.EXEC(ZIGI)'
+```
 
-`zigi` will use the z/OS supplied `cp` command to copy datasets, and PDS members, between z/OS and USS *but* it is slow so not ideal if you have PDS datasets with more than a few dozen members. The Dovetail Technologies company has made available their ***Co:Z Toolkit***, which includes `getpds` and `putpds` tools that are lightning fast compared to `cp`, for ***free*** (although it is recommended that you support them by getting a support contract). 
+Replace `hlq` with the high-level qualifier supplied to the installer.
 
-Go to [(https://coztoolkit.com/downloads/coz/index.html](https://coztoolkit.com/downloads/coz/index.html) and review the terms and conditions to determine if you installation qualifies for the *free* license and how to acquire a support (paid) contract if you are able.
+## Getting started
 
-# Samples
+1. Start zigi with `EX 'hlq.ZIGI.EXEC(ZIGI)'` from TSO.
+2. At the initial panel, select or accept the SSH key type and generate the
+   z/OS Unix SSH key if needed.
+3. Copy the generated **public** key into the SSH settings of your Git
+   hosting account.
+4. Clone an existing repository using its SSH URL, or create a new repository
+   from the zigi panels.
+5. Use zigi to copy the selected z/OS data sets into the repository, then
+   review, commit, and push the changes.
 
-The ZGBATCH exec is located in the ZIGI.SAMPLES dataset and is provided as an example for you to use
-to create a batch process to add/commit/push updates in batch to a zigi managed git repository.
+Never publish the private SSH key. Use F1 for the ISPF tutorial and context
+help while working in the dialog.
 
-# Contributing to zigi?
+## Suggested copy tool
 
-Yes please! We can always use others to join with us in addressing bugs, adding features, improving and/or creating documentation, etc.
+zigi uses the z/OS `cp` command to copy data sets and PDS members between
+z/OS and OMVS. `cp` can be slow for PDS directories with many members.
 
-# Known Issues (maybe solutions...)
+[Dovetail Technologies Co:Z Toolkit](https://coztoolkit.com/downloads/coz/index.html)
+provides `getpds` and `putpds`, faster alternatives for copying PDS content.
+Co:Z is free for qualifying users, with support contracts available.
+Review the applicable license terms before installing it.
 
-## Weird Certificate Errors
-When faced with a "SSL Certificate problem: unable to get local issuer" this might 'fix' it. Please note that this will
-disable encryption for all uses of git and this is strongly discouraged in non-sandbox environments.
+## Batch operations
 
-    git config --global http.sslVerify false
+The `ZGBATCH` member in `ZIGI.SAMPLES` demonstrates how to automate common
+Git operations from a batch job or REXX process. Use it as a starting point
+for repository-specific automation.
 
-## Text File Corruption
+## Troubleshooting
 
-If a text file contains the following special characters they will be corrupted when copied from z/OS to OMVS:
+### Certificate or SSL issuer errors
 
-       x'0D'  Carriage Return (CR)
-       x'15'  New Line (NL)
-       x'25'  Line Feed (LF)
+For an error such as `SSL certificate problem: unable to get local issuer`,
+configure Git with a trusted CA bundle:
 
-This typically occurs in ISPF Panels where there special characters are used as attribute characters.
+```sh
+git config --global http.sslCAInfo /path/to/ca-bundle.pem
+```
 
-The solution is to add these datasets, or PDS members, to the Git repository as binary elements.
+Ask the system administrator or Git hosting provider for the correct
+certificate or bundle. Do not disable SSL verification.
+
+### Text corruption when copying files
+
+ISPF panels and other attribute-sensitive text may become corrupted when
+copied from z/OS to OMVS if they contain:
+
+- Carriage return (CR): `x'0D'`
+- New line (NL): `x'15'`
+- Line feed (LF): `x'25'`
+
+Configure these data sets or PDS members as binary elements in the Git
+repository to avoid text conversion.
+
+## Contributing
+
+Contributions are welcome. This includes bug fixes, feature requests,
+documentation improvements, and test improvements.
+
+Before submitting a change:
+
+1. Review open issues and pull requests.
+2. Keep changes focused and describe the z/OS behavior affected.
+3. Include setup or reproduction details for bugs.
+4. Add or update documentation alongside user-visible changes.
+
+## License
+
+zigi is licensed under the
+[GNU General Public License v3](https://www.gnu.org/licenses/gpl-3.0.html).
+See [ZIGI.GPLLIC](ZIGI.GPLLIC) for the license text.

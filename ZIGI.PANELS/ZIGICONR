@@ -29,6 +29,7 @@
 )Init
  .help = zigih125
  .zvars = '(defcpush readonly)'
+ &reponame = &z
 )Reinit
   REFRESH(LOCALREP)
 )Proc
@@ -51,6 +52,7 @@
     else do i = 1 to so.0
          if left(so.i,1) /= 'd' then iterate
          if left(word(so.i,9),1) = '.' then iterate
+         if zcmd /= 'Y' then
          x = check_qual()
          if x > -1 then do
             qualignr = x
@@ -60,8 +62,9 @@
              zedsmsg = 'Error.'
              zedlmsg = pdshlq 'is not part of the requested repository' ,
                'because there are no datasets that conform to the naming' ,
-               'convention. Is the correct directory?'
-             csr = 'LOCALREP'
+               'convention. Is the correct directory?',
+               'Enter Y in the command field to  proceed.'
+             csr = ''
             end
          end
     if so.0 > 3 then do
@@ -88,12 +91,14 @@
       csr = 'DEFRUID'
     end
   end
+/* Comment Start
 
- if zedsmsg = '' then do
-    zp = lastpos('/',localrep)
-    zigirep = substr(localrep,zp+1)
-    localrep = left(localrep,zp-1)
-    end
+  if reponame = '' then do
+     zigirep = translate(localrep,' ','/')
+     zigirep = word(zigirep,words(zigirep))
+     end
+  else zigirep = reponame
+   Comment End */
 
 if 1 = 0 then do
 check_qual:
@@ -108,7 +113,6 @@ check_qual:
     .MSG = ISRZ001
     .CURSOR = &CSR
  if (&zedsmsg EQ &Z)
-  ver (&zigirep,nb)
   if (&pfxw = 1)
       ver (&pdshlq,nb,dsname)
   ver (&localrep,nb)
