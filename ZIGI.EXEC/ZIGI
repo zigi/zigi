@@ -29,7 +29,8 @@
   |                                                            |
   | History:  (most recent on top, see git log for full info)  |
   |                                                            |
-  |         2026 Dec 20 - Version 3.31                         |
+  |         2026 Dec 26 - Version 3.31                         |
+  |                     - Allow Connect of non-ZIGI repos      |
   |                     - Add CHECK command to check for update|
   |                     - Clean up residual commit file        |
   |                                                            |
@@ -6768,6 +6769,11 @@ Connect_Repo:
     'vput (saverep) profile'
 
     Address ISPExec
+    if zigirep = null then do
+       t = translate(localrep,' ','/')
+       zigirep = word(t,words(t))
+       localrep = '/'translate(subword(t,1,words(t)-1),'/',' ')
+       end
     zigikey = localrep'/'zigirep
     zigidate = date('n')
     reponame = zigirep
